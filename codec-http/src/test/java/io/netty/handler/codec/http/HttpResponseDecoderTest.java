@@ -1253,6 +1253,16 @@ public class HttpResponseDecoderTest {
         testInvalidHeaders0(responseBuffer);
     }
 
+    @Test
+    public void testNulInVersionTokenIsRejected() {
+        // A NUL right after the version token must be rejected.
+        ByteBuf responseBuffer = Unpooled.buffer();
+        responseBuffer.writeCharSequence("HTTP/1.1", CharsetUtil.US_ASCII);
+        responseBuffer.writeByte(0);
+        responseBuffer.writeCharSequence(" 200 OK\r\nContent-Length: 0\r\n\r\n", CharsetUtil.US_ASCII);
+        testInvalidHeaders0(responseBuffer);
+    }
+
     private static void testInvalidHeaders0(ByteBuf responseBuffer) {
         EmbeddedChannel channel = new EmbeddedChannel(new HttpResponseDecoder());
         assertTrue(channel.writeInbound(responseBuffer));
